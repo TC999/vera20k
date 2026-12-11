@@ -65,6 +65,12 @@ def main():
     commits["26715e34eadf4c5208c984889543874c96f15e32"] = "main-26715e34e"
     commits["05756bb86518e32593226bae5eed36f3e841c4eb"] = "bot-seats-05756bb86"
     commits["c6e403ccd7272aac5c3c93f7dd0407f3fa4a9d4f"] = "phobos-shields-c6e403ccd"
+    commits["0e5acfe8e393bc43b8098d1cb69963083f4a1adc"] = "phobos-ore-spawners-0e5acfe8e"
+    commits["b6e9c163db0a0e254b301c56b4de178c8296e827"] = "phobos-pip-scale-b6e9c163d"
+    commits["5b310138ac15a89a1841ca019b0e3934ced2bad3"] = "per-factory-5b310138a"
+    commits["868d0ea9193e6ac095cb89d6cf255b94ee289d4c"] = "phobos-falling-damage-868d0ea91"
+    commits["b60ed8ef487098469234f737dffa6ae9a64f5741"] = "phobos-ore-gathering-b60ed8ef4"
+    commits["b4bac9ef9e203d66c18a6b55a119fcdbc47f9b76"] = "phobos-crate-improvements-b4bac9ef9"
     tag = commits.get(git("rev-parse", "HEAD"))
     if not tag or git("branch", "--show-current") or git("status", "--porcelain", "-uno"):
         raise SystemExit("Run in a clean, detached checkout of a listed fixture revision.")

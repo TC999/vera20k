@@ -304,13 +304,13 @@ impl PassengerCargo {
 
     /// Install a fixture's passenger list, sizes untouched.
     #[cfg(any(test, feature = "test-support"))]
-    pub(crate) fn set_passengers_for_test(&mut self, passengers: Vec<u64>) {
+    pub fn set_passengers_for_test(&mut self, passengers: Vec<u64>) {
         self.passengers = passengers;
     }
 
     /// Install a fixture's admission-time sizes.
     #[cfg(any(test, feature = "test-support"))]
-    pub(crate) fn set_passenger_sizes_for_test(&mut self, sizes: Vec<f64>) {
+    pub fn set_passenger_sizes_for_test(&mut self, sizes: Vec<f64>) {
         self.passenger_sizes = sizes;
         self.recompute_total_size();
     }
@@ -442,7 +442,7 @@ impl BuildingOccupants {
         }
     }
     #[cfg(any(test, feature = "test-support"))]
-    pub(crate) fn add_for_test(&mut self, id: u64) {
+    pub fn add_for_test(&mut self, id: u64) {
         self.add(id);
     }
 
@@ -451,7 +451,7 @@ impl BuildingOccupants {
         self.ids = ids;
     }
     #[cfg(any(test, feature = "test-support"))]
-    pub(crate) fn set_fire_index_for_test(&mut self, index: i32) {
+    pub fn set_fire_index_for_test(&mut self, index: i32) {
         self.fire_index = index;
     }
 }
@@ -904,8 +904,7 @@ impl PassengerRole {
 
     /// Attach without touching Transporter: a `CargoClass::AddPassenger`
     /// caller or a garrison ([`Self::transporter`]).
-    #[doc(hidden)]
-    pub fn set_inside_transport(&mut self, transport_id: u64, open_topped: bool) {
+    pub(crate) fn set_inside_transport(&mut self, transport_id: u64, open_topped: bool) {
         self.set_carrier_link(CarrierLink {
             transport_id,
             open_topped,
@@ -924,6 +923,11 @@ impl PassengerRole {
     /// The Building vector is independent of Cargo and the carrier relation.
     pub fn occupants(&self) -> &BuildingOccupants {
         &self.occupants
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn occupants_mut_for_test(&mut self) -> &mut BuildingOccupants {
+        self.occupants_mut()
     }
 
     /// The vector's cursor and expiry steps; admission and transfer, which
@@ -1058,7 +1062,7 @@ impl PassengerRole {
 }
 
 impl Simulation {
-    /// [`can_enter_transport`] for the client, which holds the world.
+    /// `can_enter_transport` for the client, which holds the world.
     pub fn can_enter_transport(
         &self,
         rules: &RuleSet,
@@ -1090,7 +1094,7 @@ impl Simulation {
 /// of a `CanBeOccupied=` building, and a spy's Capture click leaves a building
 /// it may enter to the entry rows. The entry click and cursor ask the full
 /// passenger rows instead ([`crate::sim::world::Simulation::entry_click_action`]).
-pub fn can_enter_transport(
+pub(crate) fn can_enter_transport(
     playfield_bounds: Option<PlayfieldBounds>,
     occupancy: &OccupancyGrid,
     entities: &crate::sim::entity_store::EntityStore,
@@ -1325,7 +1329,7 @@ fn assaulter_admitted(
 /// [`can_dock_occupier_garrison`] by id, as `CanBeOccupiedBy`'s callers that
 /// pass `this` when it is infantry and NULL otherwise (which it refuses):
 /// `FootClass::EnterBattleBunker` and `InfantryClass::PerCellProcess`.
-pub fn building_can_be_occupied_by(
+pub(crate) fn building_can_be_occupied_by(
     playfield_bounds: Option<PlayfieldBounds>,
     entities: &crate::sim::entity_store::EntityStore,
     interner: &StringInterner,
@@ -2257,7 +2261,7 @@ fn is_at_or_below_red_hp(current: i32, strength: i32, condition_red: f64) -> boo
 }
 
 /// Map buildings that pass between the civilian house and their first occupant's house.
-pub fn uses_civilian_garrison_ownership(
+pub(crate) fn uses_civilian_garrison_ownership(
     levels: &crate::sim::world::TypeTechLevels,
     building: &GameEntity,
     object: &ObjectType,

@@ -104,7 +104,7 @@ impl SuspendedTarget {
 /// `commence=false` performs no readiness query or synchronous promotion.
 /// `AircraftClass::Queue_Mission @ 0x0041BA90`'s filter, then
 /// `MissionClass::Queue_Mission @ 0x005B35E0` with `commence_now` false.
-pub fn queue_entity_mission_deferred(
+pub(crate) fn queue_entity_mission_deferred(
     entity: &mut crate::sim::game_entity::GameEntity,
     requested: MissionId,
 ) -> bool {
@@ -742,6 +742,17 @@ impl Simulation {
         RepresentedConcreteMissionEffects::new(rules, frame_effects.reborrow())
             .apply_target(self, &prepared, requested);
         Ok(())
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn assign_destination_represented_for_test(
+        &mut self,
+        receiver: u64,
+        requested: Option<NavTargetRef>,
+        rules: &RuleSet,
+        frame_effects: &mut FrameEffects<'_>,
+    ) -> Result<(), MissionAuthorityError> {
+        self.assign_destination_represented(receiver, requested, rules, frame_effects)
     }
 
     /// Dispatch the same concrete destination owner used by Override/Restore,

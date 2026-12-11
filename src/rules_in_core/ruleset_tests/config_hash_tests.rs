@@ -619,7 +619,7 @@ fn simulation_config_hash_covers_effective_projectile_launch_art_and_load() {
             &bytes,
             11,
             reordered.simulation_config_hash(),
-            &sim.session.map_name()
+            sim.session().map_name()
         )
         .is_ok()
     );
@@ -629,7 +629,7 @@ fn simulation_config_hash_covers_effective_projectile_launch_art_and_load() {
                 &bytes,
                 11,
                 changed.simulation_config_hash(),
-                &sim.session.map_name()
+                sim.session().map_name()
             ),
             Err(SnapshotError::RulesMismatch { .. })
         ));
@@ -743,6 +743,35 @@ fn simulation_config_hash_covers_phobos_alternate_flh_gates() {
             "the resolved alternate-FLH gates are part of the Phobos identity"
         );
     }
+}
+
+#[test]
+fn simulation_config_hash_covers_phobos_guard_ranges() {
+    let make = |unit: &str| {
+        RuleSet::from_ini(&IniFile::from_str(&format!(
+            "[General]\nPhobos=yes\n[VehicleTypes]\n0=UNIT\n[UNIT]\nStrength=100\n{unit}\n"
+        )))
+        .unwrap()
+    };
+    let base = make("");
+    let mut area = make("AreaGuardRange=3\n");
+    let mut area_zero = make("AreaGuardRange=0\n");
+    let mut max = make("MaxGuardRange=10\n");
+    let mut max_default = make("MaxGuardRange=16\n");
+    for changed in [&mut area, &mut area_zero, &mut max] {
+        changed.source_ini_hash = base.source_ini_hash;
+        assert_ne!(
+            base.simulation_config_hash(),
+            changed.simulation_config_hash(),
+            "non-default guard ranges are part of the Phobos identity"
+        );
+    }
+    max_default.source_ini_hash = base.source_ini_hash;
+    assert_eq!(
+        base.simulation_config_hash(),
+        max_default.simulation_config_hash(),
+        "an explicit constructor-default MaxGuardRange changes nothing"
+    );
 }
 
 #[test]
@@ -990,5 +1019,80 @@ fn simulation_config_hash_covers_weapon_attach_effect_and_open_topped_checks() {
         base.simulation_config_hash(),
         make("", "OpenTopped.CheckTransportDisableWeapons=yes\n").simulation_config_hash(),
         "the per-type open-topped check changes the digest"
+    );
+}
+
+#[test]
+fn simulation_config_hash_covers_phobos_crate_improvements_only_when_phobos_plays() {
+    let make = || {
+        RuleSet::from_ini(&IniFile::from_str(
+            "[General]\nPhobos=yes\n[VehicleTypes]\n0=TNK\n[TNK]\nStrength=300\nCrateGoodie=yes\n",
+        ))
+        .expect("rules")
+    };
+    let base = make();
+    let mut changed = make();
+    assert_eq!(base.source_ini_hash(), changed.source_ini_hash());
+    changed.crate_rules.free_mcv_present = true;
+    changed.crate_rules.free_mcv = false;
+    assert_ne!(
+        base.simulation_config_hash(),
+        changed.simulation_config_hash(),
+        "FreeMCV presence changes the Phobos digest"
+    );
+    changed.crate_rules.free_mcv_present = false;
+    changed.crate_rules.crate_only_on_land = true;
+    assert_ne!(
+        base.simulation_config_hash(),
+        changed.simulation_config_hash(),
+        "CrateOnlyOnLand changes the Phobos digest"
+    );
+    changed.crate_rules.crate_only_on_land = false;
+    changed.crate_rules.unit_crate_vehicle_cap = 10;
+    assert_ne!(
+        base.simulation_config_hash(),
+        changed.simulation_config_hash(),
+        "UnitCrateVehicleCap changes the Phobos digest"
+    );
+    changed.crate_rules.unit_crate_vehicle_cap = 50;
+    changed.crate_rules.free_mcv_credits_threshold = 2000;
+    assert_ne!(
+        base.simulation_config_hash(),
+        changed.simulation_config_hash(),
+        "FreeMCV.CreditsThreshold changes the Phobos digest"
+    );
+    changed.crate_rules.free_mcv_credits_threshold = 1500;
+    changed
+        .object_list
+        .iter_mut()
+        .find(|object| object.id == "TNK")
+        .expect("TNK")
+        .crate_goodie_reroll_chance =
+        crate::util::native_x87::NativeF64Bits::from_bits(0.5_f64.to_bits());
+    assert_ne!(
+        base.simulation_config_hash(),
+        changed.simulation_config_hash(),
+        "CrateGoodie.RerollChance changes the Phobos digest"
+    );
+
+    let mut off_base = make();
+    off_base.set_phobos_for_test(false);
+    let mut off_changed = make();
+    off_changed.set_phobos_for_test(false);
+    off_changed.crate_rules.free_mcv_present = true;
+    off_changed.crate_rules.crate_only_on_land = true;
+    off_changed.crate_rules.unit_crate_vehicle_cap = -1;
+    off_changed.crate_rules.free_mcv_credits_threshold = 9999;
+    off_changed
+        .object_list
+        .iter_mut()
+        .find(|object| object.id == "TNK")
+        .expect("TNK")
+        .crate_goodie_reroll_chance =
+        crate::util::native_x87::NativeF64Bits::from_bits(0.5_f64.to_bits());
+    assert_eq!(
+        off_base.simulation_config_hash(),
+        off_changed.simulation_config_hash(),
+        "with Phobos off every Phobos crate field stays out of the stock digest"
     );
 }

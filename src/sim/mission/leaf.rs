@@ -224,8 +224,7 @@ impl MissionLeafState {
         }
     }
 
-    #[doc(hidden)]
-    pub fn set_unit_deployed(&mut self, raw: u8) {
+    pub(crate) fn set_unit_deployed(&mut self, raw: u8) {
         self.expect_unit_mut().deployed = raw;
     }
 
@@ -252,6 +251,11 @@ impl MissionLeafState {
             Self::Aircraft(leaf) => leaf.firing_sequence_latch,
             Self::Building(_) => 0,
         }
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn set_foot_firing_sequence_for_test(&mut self, raw: u8) {
+        self.set_foot_firing_sequence(raw)
     }
 
     /// Raw Foot+68D state. Its active nonzero producer is Infantry5206B0's
@@ -498,6 +502,11 @@ impl InfantryMissionLeaf {
 
     pub(crate) const fn water_state(&self) -> i32 {
         self.water_state
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub const fn pending_deploy_for_test(&self) -> u8 {
+        self.pending_deploy()
     }
 
     pub(crate) const fn pending_deploy(&self) -> u8 {

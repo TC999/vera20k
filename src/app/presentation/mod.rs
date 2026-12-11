@@ -13,6 +13,7 @@ pub(crate) mod detail;
 pub(crate) mod digital_display;
 pub(crate) mod display_members;
 pub(crate) mod electric_bolts;
+pub(crate) mod entity_atlases;
 pub(crate) mod field_parts;
 pub(crate) mod health_templates;
 pub(crate) mod layout_parts;
@@ -22,21 +23,23 @@ pub(crate) mod player_layout;
 pub(crate) mod fire_effects;
 pub(crate) mod flying_credits;
 pub(crate) mod frame;
+pub(crate) mod frame_cache;
 pub(crate) mod frame_scene;
 pub(crate) mod house_ui;
 pub(crate) mod instances;
 pub(crate) mod ion_blasts;
 pub(crate) mod lasers;
+pub(crate) mod left_sw_bar;
 pub(crate) mod line_trails;
 pub(crate) mod observer_strip;
 pub(crate) mod outcome_banner;
 pub(crate) mod overlay_index;
+pub(crate) mod per_factory_bar;
 #[cfg_attr(
     not(target_os = "android"),
     expect(dead_code, reason = "only the Android touch HUD and the Phobos placement ghost use it")
 )]
 pub(crate) mod placement_geometry;
-#[cfg(feature = "phobos")]
 pub(crate) mod placement_preview;
 pub(crate) mod radial_indicators;
 pub(crate) mod radiation_beams;
@@ -47,7 +50,7 @@ pub(crate) mod selection_brackets;
 pub(crate) mod sidebar_build;
 pub(crate) mod sidebar_gadgets;
 pub(crate) mod sidebar_render;
-pub(crate) mod sidebar_surface;
+pub(crate) use vera20k_app_leaf::app::presentation::sidebar_surface;
 pub(crate) mod sidebar_text;
 pub(crate) mod state;
 pub(crate) mod sw_sidebar;

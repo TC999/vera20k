@@ -103,7 +103,8 @@ impl App {
             .runtime()
             .is_some_and(|rt| rt.simulation.pending_network_wait())
         {
-            use crate::app::match_runtime::sim_tick::{InterruptedFrame, resume_interrupted_frame};
+            use crate::app::match_runtime::sim_tick::InterruptedFrame;
+            use crate::app::match_runtime::sim_tick_driver::resume_interrupted_frame;
             resume_interrupted_frame(state, InterruptedFrame::NetworkLeave);
         }
         Self::return_disconnected_to_main_menu(state);
@@ -117,7 +118,7 @@ impl App {
     fn retire_running_scenario(state: &mut AppState) {
         // Close out the last frame before retiring its movie hold or
         // returning its transport to the shell.
-        crate::app::match_runtime::sim_tick::finish_threaded_frame(state);
+        crate::app::match_runtime::sim_tick_driver::finish_threaded_frame(state);
         // Shell return and campaign restart both end the installed match.
         #[cfg(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))]
         Self::browser_match_ended(
@@ -162,6 +163,10 @@ impl App {
         }
         state.match_state.scenario_restart_requested = false;
         state.match_state.debug_pause = false;
+        // The pre-match hold belongs to the match that took it; the next one
+        // must not inherit it.
+        state.match_state.spectate_hold = false;
+        state.match_state.spectate_pause = false;
         let rules_source = crate::app::shell_rules::RulesSource::of(
             state.frontend.shell_route,
             &state.frontend.screen,
@@ -192,10 +197,18 @@ impl App {
         state.match_state.match_presentation.saved_game_browser = None;
         state.match_state.network_wait = Default::default();
         state.match_state.network_failure = None;
-        crate::app::lan_service::return_transport(&mut state.frontend, &mut state.match_state);
+        if let Some(report) = crate::app::lan_service::return_transport(
+            &state.match_state.sim_runtime,
+            &mut state.match_state.live_network,
+            &mut state.match_state.network_quality,
+            &mut state.match_state.session,
+            &mut state.match_state.lan_service,
+        ) {
+            crate::app::shell_wol::keep_network_report(state.frontend.wol.as_mut(), &report);
+        }
         // Persist the deterministic diagnostic log before leaving the scenario.
         // Runtime and presentation resources remain retained in the shell.
-        let _ = crate::app::match_runtime::sim_tick::flush_replay_log(state);
+        let _ = crate::app::match_runtime::sim_tick_driver::flush_replay_log(state);
         state.match_state.frame_stopped = false;
         if !state.match_state.match_diagnostics.is_replay_playback() {
             Self::capture_returned_multiplayer_scenario(
@@ -380,11 +393,25 @@ impl App {
         // `g_ApplicationActive` (0x00A8ED80) edge — never with a setting — so
         // the audio gate rides on every activation edge, and a window the
         // player minimises goes silent.
-        if let Some(player) = audio.music_player.as_mut() {
-            player.set_focus_output_active(active);
-        }
+        //
+        // The shared tapped output silences its speaker itself and leaves the
+        // mix running, because the dashboard streams that mix and must not go
+        // quiet with the window. Only the untapped fallback sink still needs
+        // the players' own gate.
+        #[cfg(not(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown")))]
+        let keep_mixing = crate::audio::tap_output::device_output_live();
+        // The browser build has no tapped output.
+        #[cfg(all(feature = "wasm", target_arch = "wasm32", target_os = "unknown"))]
+        let keep_mixing = false;
+        crate::audio::speaker_gate::set_window_active(active);
+        let audible = active || keep_mixing;
+        // The score's gate is the audio runtime's
+        // ([`AppAudioRuntime::apply_score_output_gate`]): it also answers the
+        // dashboard's subscription, which no activation edge reports. This edge
+        // still applies it now so the regain is audible on the spot.
+        audio.apply_score_output_gate();
         if let Some(player) = audio.sfx_player.as_mut() {
-            player.set_focus_output_active(active);
+            player.set_focus_output_active(audible);
         }
         if platform.focus.pauses_on_focus_loss()
             && active
@@ -401,8 +428,10 @@ impl App {
             platform.window.request_redraw();
         }
         log::info!(
-            "Window {}",
-            if active { "activated" } else { "deactivated" }
+            "Window {} (speaker {}, mix {} for the dashboard)",
+            if active { "activated" } else { "deactivated" },
+            if audible { "on" } else { "off" },
+            if keep_mixing { "live" } else { "gated" }
         );
     }
 
@@ -1007,7 +1036,7 @@ impl App {
         }
         // Remote EXIT senders run DestroyConnection first (0x0064C9B1).
         let mut sounds = UiSounds::default();
-        crate::app::match_runtime::network_match::drain_departures(
+        crate::app::match_runtime::network_match_driver::drain_departures(
             platform,
             renderer,
             diag,
@@ -1019,7 +1048,7 @@ impl App {
             &mut sounds,
             settings,
         );
-        crate::app::match_runtime::network_match::post_speed_changes(
+        crate::app::match_runtime::network_match_driver::post_speed_changes(
             platform,
             renderer,
             diag,
@@ -1031,7 +1060,7 @@ impl App {
             &mut sounds,
             settings,
         );
-        crate::app::match_runtime::network_match::post_pause_changes(
+        crate::app::match_runtime::network_match_driver::post_pause_changes(
             platform,
             renderer,
             diag,
@@ -1043,7 +1072,7 @@ impl App {
             &mut sounds,
             settings,
         );
-        crate::app::match_runtime::network_match::post_connection_changes(
+        crate::app::match_runtime::network_match_driver::post_connection_changes(
             platform,
             renderer,
             diag,
@@ -1055,7 +1084,7 @@ impl App {
             &mut sounds,
             settings,
         );
-        crate::app::match_runtime::network_match::post_caught_up(
+        crate::app::match_runtime::network_match_driver::post_caught_up(
             platform,
             renderer,
             diag,
@@ -1071,7 +1100,7 @@ impl App {
             crate::app::shell_rules::active_rules(
                 rules_source,
                 shell_rules,
-                &match_state.sim_runtime,
+                match_state.sim_runtime.rules(),
             ),
             process_assets.audio_catalog(),
             &mut audio.sfx_player,
@@ -1224,12 +1253,12 @@ impl App {
                     crate::sim::house_state::HouseOutcomeKind::Defeat,
                 ),
                 detail: crate::i18n::tr("VERA:YouLeftTheBattle"),
-                model: crate::app::match_runtime::sim_tick::build_aborted_score_screen_model(
+                model: crate::app::match_runtime::sim_tick_driver::build_aborted_score_screen_model(
                     match_state,
                     crate::app::shell_rules::active_rules(
                         rules_source,
                         shell_rules,
-                        &match_state.sim_runtime,
+                        match_state.sim_runtime.rules(),
                     ),
                     process_assets,
                     strings,
@@ -1322,9 +1351,11 @@ impl App {
             .expect("scenario exit remains present")
             .tick(wall_ms, master_moving, voices_active);
 
-        state
-            .audio
-            .apply_scenario_exit_tick(&tick, state.process_assets.manager(), wall_ms);
+        state.audio.apply_scenario_exit_tick(
+            &tick.audio_step(),
+            state.process_assets.manager(),
+            wall_ms,
+        );
         if !tick.finished {
             return;
         }
@@ -1392,7 +1423,7 @@ impl App {
                     state.external_launch.is_external(),
                     &state.match_state.match_diagnostics,
                 )
-                .then(|| crate::app::match_runtime::sim_tick::flush_replay_log(state))
+                .then(|| crate::app::match_runtime::sim_tick_driver::flush_replay_log(state))
                 .flatten();
                 Self::open_score_page(
                     &state.renderer,

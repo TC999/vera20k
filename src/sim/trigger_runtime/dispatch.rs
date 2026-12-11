@@ -260,7 +260,7 @@ impl Simulation {
     /// into the slot. Natively that revisit never ends while one of its
     /// Triggers keeps occurring, and it can first spring a sibling Trigger
     /// that Rust drops.
-    pub(crate) fn raise_team_left_map_tags(
+    pub fn raise_team_left_map_tags(
         &mut self,
         order: TeamTagOrder,
         rules: &crate::rules::ruleset::RuleSet,
@@ -1017,7 +1017,7 @@ impl<'a, 'frame> TriggerDispatch<'a, 'frame> {
                 &self.world.interner,
                 &self.world.session,
                 &mut self.world.scenario_rng,
-                &self.world.team_script_vm,
+                &*self.world.team_script_vm,
                 &self.world.houses,
                 self.world.map.resolved_terrain.as_ref(),
                 &self.world.power_states,
@@ -1098,6 +1098,28 @@ impl<'a, 'frame> TriggerDispatch<'a, 'frame> {
 }
 
 impl Simulation {
+    /// [`Self::dispatch_live_tag_event`] for an event of `kind` with no
+    /// actor, source or cell.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn dispatch_live_tag_event_for_test(
+        &mut self,
+        index: usize,
+        kind: i32,
+        effects: &mut Vec<TriggerEffect>,
+        rules: &crate::rules::ruleset::RuleSet,
+        overlay_registry: Option<&crate::rules::overlay_types::OverlayTypeRegistry>,
+        frame_effects: &mut FrameEffects<'_>,
+    ) -> bool {
+        self.dispatch_live_tag_event(
+            index,
+            TagEventInput::of_kind_for_test(kind),
+            effects,
+            rules,
+            overlay_registry,
+            frame_effects,
+        )
+    }
+
     pub(super) fn dispatch_live_tag_event(
         &mut self,
         index: usize,
@@ -1214,9 +1236,23 @@ pub fn dev_set_scenario_global(
 }
 
 impl Simulation {
+    /// Sets scenario global or local variable `index` (`set`) as a map
+    /// trigger's action does (`Self::set_trigger_variable`), resetting
+    /// the Tag timers waiting on it. `false` for an index out of range.
+    pub fn set_scenario_variable(&mut self, global: bool, index: i32, set: bool) -> bool {
+        Self::set_trigger_variable(
+            &self.session,
+            &mut self.scenario_rng,
+            &mut self.trigger_runtime,
+            global,
+            index,
+            set,
+        )
+    }
+
     /// Shared Scenario SetGlobal689670/SetLocal689910 mutation, including
     /// Tag timer resets. Trigger and Team scripts use this same owner.
-    pub fn set_trigger_variable(
+    pub(crate) fn set_trigger_variable(
         session: &ScenarioSession,
         scenario_rng: &mut SimRng,
         trigger_runtime: &mut TriggerRuntime,

@@ -99,6 +99,19 @@ pub(crate) struct MatchState {
     /// pays nothing for them. Built when the world is installed, dropped
     /// with it ([`crate::app::ui_modules`]).
     pub(crate) ui_modules: Option<crate::app::ui_modules::UiModules>,
+    /// The pre-match hold a dashboard launch takes (`app::match_hold`): the
+    /// match is loaded and rendered at tick zero, but the world does not
+    /// advance until a dashboard asks it to. It is a pause for the same
+    /// reasons the debug pause is — the credit clock, the audio pump and the
+    /// simulation all read [`MatchState::paused`] — but it is not a modal and
+    /// nothing but the start request (or leaving the match) clears it.
+    pub(crate) spectate_hold: bool,
+    /// A dashboard's pause (`vera-match.pause`): the same pause as the hold,
+    /// taken mid-match by an operator watching the stream, and cleared by
+    /// `vera-match.resume` or by leaving the match. Kept apart from
+    /// [`Self::spectate_hold`] so the console can tell "waiting to start"
+    /// from "paused while running".
+    pub(crate) spectate_pause: bool,
 }
 
 impl MatchState {
@@ -139,6 +152,8 @@ impl MatchState {
         self.match_presentation.in_game_menu.is_open()
             || self.match_presentation.narrative_sync.pending()
             || self.debug_pause
+            || self.spectate_hold
+            || self.spectate_pause
             || self
                 .match_presentation
                 .radar_anim
@@ -338,7 +353,7 @@ fn held_session_mode(
     })
 }
 
-#[cfg(all(test, tests_app_match))]
+#[cfg(all(test, tests_app_match_host))]
 mod tests {
     use super::{
         elapsed_clock_pause_for_screen, held_session_mode, multiplayer_pause_reached,
@@ -476,6 +491,16 @@ mod tests {
             true,
             Some(sim.session())
         ));
+    }
+
+    /// Root crate tests must keep the inline-tick guarantee even though
+    /// `SimHost` lives in `vera20k-app-match` (compiled with `test-support`
+    /// rather than `cfg(test)`).
+    #[test]
+    fn root_tests_keep_sim_host_inline_tick_policy() {
+        let host = super::super::sim_host::SimHost::new();
+        assert!(!host.thread_enabled());
+        assert!(!super::super::sim_host::sim_thread_always());
     }
 }
 

@@ -220,6 +220,7 @@ import {
   resetLobbyPassword,
   resumeLobbyMatch,
   resumeOnlineMatch,
+  revealMainWindow,
   runVeraGenerateMap,
   runVeraProbe,
   saveConfig,
@@ -301,10 +302,12 @@ import {
 } from './features/mapPreviewLookup';
 import {
   buildCampaignUiGroups,
+  CAMPAIGN_THEATER_SCRIM_CSS,
   getCampaignFactionStyle,
   getMissionFlavor,
   loadCampaignMedals,
   normalizeCampaignScenarioKey,
+  normalizeProbeCampaigns,
   renderCampaignMedalBadgeHtml,
   resolveLocalizedMissionBriefing,
   resolveLocalizedMissionName,
@@ -2805,12 +2808,12 @@ async function handleDeepLinkAction(action: DeepLinkAction, replayed = false): P
       state.pendingDeepLink = action;
       showToast(
         L(
-          `Sign in to VERA 20 000 Online to join "${action.roomName}"`,
-          `请先登录 VERA 20 000 Online 以加入房间「${action.roomName}」`,
-          `Bei VERA 20 000 Online anmelden, um „${action.roomName}“ beizutreten`
+          `Sign in to VERA 20000 Online to join "${action.roomName}"`,
+          `请先登录 VERA 20000 Online 以加入房间「${action.roomName}」`,
+          `Bei VERA 20000 Online anmelden, um „${action.roomName}“ beizutreten`
         ,
-          `ลงชื่อเข้าใช้ VERA 20 000 Online เพื่อเข้าร่วมห้อง "${action.roomName}"`,
-          `Đăng nhập VERA 20 000 Online để tham gia phòng "${action.roomName}"`
+          `ลงชื่อเข้าใช้ VERA 20000 Online เพื่อเข้าร่วมห้อง "${action.roomName}"`,
+          `Đăng nhập VERA 20000 Online để tham gia phòng "${action.roomName}"`
         ),
         'info'
       );
@@ -2859,12 +2862,12 @@ async function handleDeepLinkAction(action: DeepLinkAction, replayed = false): P
       state.pendingDeepLink = action;
       showToast(
         L(
-          'Sign in to VERA 20 000 Online to watch this live match',
-          '请先登录 VERA 20 000 Online 以观战该对局',
-          'Bei VERA 20 000 Online anmelden, um dieses Live-Match anzusehen'
+          'Sign in to VERA 20000 Online to watch this live match',
+          '请先登录 VERA 20000 Online 以观战该对局',
+          'Bei VERA 20000 Online anmelden, um dieses Live-Match anzusehen'
         ,
-          'ลงชื่อเข้าใช้ VERA 20 000 Online เพื่อชมแมตช์สดนี้',
-          'Đăng nhập VERA 20 000 Online để xem trực tiếp trận này'
+          'ลงชื่อเข้าใช้ VERA 20000 Online เพื่อชมแมตช์สดนี้',
+          'Đăng nhập VERA 20000 Online để xem trực tiếp trận này'
         ),
         'info'
       );
@@ -3205,7 +3208,7 @@ function resetOnlineLadderAndProfileState(): void {
 function isGenericRosterPlaceholder(name: string | null | undefined): boolean {
   const n = (name || '').trim();
   if (!n) return true;
-  if (/^(host|forming|open|ranked|unranked|vera online|vera 20 000 online|vera relay|vera20k|verabot|system|matchbot|ai)$/i.test(n)) return true;
+  if (/^(host|forming|open|ranked|unranked|vera online|vera 20000 online|vera 20 000 online|vera relay|vera20k|verabot|system|matchbot|ai)$/i.test(n)) return true;
   if (/^player\s+\d+$/i.test(n)) return true;
   if (/^vera\s+ai\b/i.test(n)) return true;
   if (/^\+\d+\b/.test(n)) return true;
@@ -3727,11 +3730,11 @@ function buildStandingBotLobby(): RoomSummary {
         ? `${maxPlayers / 2}v${maxPlayers / 2}`
         : `${maxPlayers}P`;
   const title = L(
-    'VERA 20 000 Open Lobby',
-    'VERA 20 000 开放房间',
-    'VERA 20 000 Offene Lobby',
-    'ห้องเปิด VERA 20 000',
-    'Phòng mở VERA 20 000'
+    'VERA 20000 Open Lobby',
+    'VERA 20000 开放房间',
+    'VERA 20000 Offene Lobby',
+    'ห้องเปิด VERA 20000',
+    'Phòng mở VERA 20000'
   );
   const odds = L(
     'Bot Host · Join to take over as Host',
@@ -6588,12 +6591,12 @@ async function performSignIn(
   if (!isTauriRuntime()) {
     showToast(
       L(
-        'VERA 20 000 Online sign-in requires the native desktop app',
-        'VERA 20 000 Online 登录需要在原生桌面端应用中使用',
-        'Die Anmeldung bei VERA 20 000 Online erfordert die native Desktop-App'
+        'VERA 20000 Online sign-in requires the native desktop app',
+        'VERA 20000 Online 登录需要在原生桌面端应用中使用',
+        'Die Anmeldung bei VERA 20000 Online erfordert die native Desktop-App'
       ,
-        'การลงชื่อเข้าใช้ VERA 20 000 Online ต้องใช้แอปเดสก์ท็อป',
-        'Đăng nhập VERA 20 000 Online yêu cầu ứng dụng máy tính'
+        'การลงชื่อเข้าใช้ VERA 20000 Online ต้องใช้แอปเดสก์ท็อป',
+        'Đăng nhập VERA 20000 Online yêu cầu ứng dụng máy tính'
       ),
       'info'
     );
@@ -6669,12 +6672,12 @@ async function performSignIn(
     }
     showToast(
       L(
-        `Connected to VERA 20 000 Online as ${status.nickname || ''}`,
-        `已登录 VERA 20 000 Online：${status.nickname || ''}`,
-        `Bei VERA 20 000 Online angemeldet als ${status.nickname || ''}`
+        `Connected to VERA 20000 Online as ${status.nickname || ''}`,
+        `已登录 VERA 20000 Online：${status.nickname || ''}`,
+        `Bei VERA 20000 Online angemeldet als ${status.nickname || ''}`
       ,
-        `เชื่อมต่อ VERA 20 000 Online ในชื่อ ${status.nickname || ''}`,
-        `Đã đăng nhập VERA 20 000 Online với tên ${status.nickname || ''}`
+        `เชื่อมต่อ VERA 20000 Online ในชื่อ ${status.nickname || ''}`,
+        `Đã đăng nhập VERA 20000 Online với tên ${status.nickname || ''}`
       ),
       'success'
     );
@@ -6749,7 +6752,7 @@ async function performSignOut(): Promise<void> {
     // ignore
   }
   clearLocalOnlineSessionState();
-  showToast(L('Signed out of VERA 20 000 Online', '已退出 VERA 20 000 Online', 'Von VERA 20 000 Online abgemeldet', 'ออกจากระบบ VERA 20 000 Online แล้ว', 'Đã đăng xuất VERA 20 000 Online'), 'info');
+  showToast(L('Signed out of VERA 20000 Online', '已退出 VERA 20000 Online', 'Von VERA 20000 Online abgemeldet', 'ออกจากระบบ VERA 20000 Online แล้ว', 'Đã đăng xuất VERA 20000 Online'), 'info');
   renderAll();
   void refreshOnlinePublicData();
 }
@@ -7929,8 +7932,7 @@ function applyRoomTeamTool(tool: TeamToolId): void {
 function getProbeCampaigns(): ProbeCampaign[] {
   const raw = state.engine.liveProbeJson?.campaigns;
   if (raw && raw.length > 0) {
-    const primary = raw.filter((c) => !c.debug_only);
-    return primary.length > 0 ? primary : raw;
+    return normalizeProbeCampaigns(raw);
   }
   return [
     {
@@ -10515,7 +10517,7 @@ function renderLiveActivityHud(): void {
 function renderChrome(): void {
   document.documentElement.lang = state.lang;
   const t = tr();
-  document.title = 'VERA 20 000 LAUNCHER';
+  document.title = 'VERA 20000 LAUNCHER';
 
   const langBtn = document.getElementById('lang-toggle-btn');
   if (langBtn) {
@@ -10914,11 +10916,11 @@ function renderVeraOnlineCoverPanelHtml(opts: {
         draggable="false"
         alt="${esc(
           L(
-            'Special Agent Tanya — VERA 20 000 Online cover art',
-            '谭雅特工 — VERA 20 000 Online 封面插画',
-            'Spezialagentin Tanya — Titelbild für VERA 20 000 Online',
-            'สายลับพิเศษทันย่า — ภาพปก VERA 20 000 Online',
-            'Đặc vụ Tanya — Ảnh bìa VERA 20 000 Online'
+            'Special Agent Tanya — VERA 20000 Online cover art',
+            '谭雅特工 — VERA 20000 Online 封面插画',
+            'Spezialagentin Tanya — Titelbild für VERA 20000 Online',
+            'สายลับพิเศษทันย่า — ภาพปก VERA 20000 Online',
+            'Đặc vụ Tanya — Ảnh bìa VERA 20000 Online'
           )
         )}"
         class="w-full h-full md:absolute md:inset-0 object-cover object-[center_8%] md:object-top"
@@ -10968,7 +10970,7 @@ function renderOpenLobbies(stage: HTMLElement): void {
           <div class="flex-1 min-w-0 min-h-0 overflow-y-auto flex flex-col">
             <div class="my-auto p-6 sm:p-8 lg:p-11 text-left">
               <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight title-glow">
-                VERA 20 000 Online
+                VERA 20000 Online
               </h2>
               <p class="mt-2.5 max-w-md text-[13px] text-[#9ec4ea] leading-relaxed">
                 ${esc(
@@ -11040,7 +11042,7 @@ function renderOpenLobbies(stage: HTMLElement): void {
         <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-[#8cb6df] mb-4">
           <span class="inline-flex items-center gap-1.5 text-[#d8eeff] font-medium">
             <span class="w-2 h-2 rounded-full bg-[#36e388] shadow-[0_0_8px_rgba(54,227,136,0.85)]"></span>
-            <span>VERA 20 000 Online</span>
+            <span>VERA 20000 Online</span>
           </span>
           ${statusStatsHtml}
         </div>
@@ -13232,20 +13234,20 @@ function renderWatchLive(stage: HTMLElement): void {
                   ${esc(
                     !state.online.connected && isLiveOnline()
                       ? L(
-                          'Sign in with a VERA 20 000 Online account or join as a guest to discover and spectate live Cloudflare relay matches.',
-                          '请先登录 VERA 20 000 Online 账号或以访客连接，即可查看并实时观战正在进行的 Cloudflare 中继对局。',
-                          'Melde dich mit einem Konto für VERA 20 000 Online an oder tritt als Gast bei, um laufende Cloudflare-Relay-Partien anzusehen.'
+                          'Sign in with a VERA 20000 Online account or join as a guest to discover and spectate live Cloudflare relay matches.',
+                          '请先登录 VERA 20000 Online 账号或以访客连接，即可查看并实时观战正在进行的 Cloudflare 中继对局。',
+                          'Melde dich mit einem Konto für VERA 20000 Online an oder tritt als Gast bei, um laufende Cloudflare-Relay-Partien anzusehen.'
                         ,
-                          'ลงชื่อเข้าใช้บัญชี VERA 20 000 Online หรือเข้าแบบผู้เยี่ยมชมเพื่อค้นหาและรับชมแมตช์สดผ่านรีเลย์ Cloudflare',
-                          'Đăng nhập tài khoản VERA 20 000 Online hoặc vào với tư cách khách để khám phá và xem trực tiếp các trận đấu qua Cloudflare Relay.'
+                          'ลงชื่อเข้าใช้บัญชี VERA 20000 Online หรือเข้าแบบผู้เยี่ยมชมเพื่อค้นหาและรับชมแมตช์สดผ่านรีเลย์ Cloudflare',
+                          'Đăng nhập tài khoản VERA 20000 Online hoặc vào với tư cách khách để khám phá và xem trực tiếp các trận đấu qua Cloudflare Relay.'
                         )
                       : L(
-                          'Whenever a watchable multiplayer match is running on VERA 20 000 Online, it will appear here with one-click VERA20k relay spectating.',
+                          'Whenever a watchable multiplayer match is running on VERA 20000 Online, it will appear here with one-click VERA20k relay spectating.',
                           '当有玩家开启允许观战的多人对局时，这里会实时显示并支持一键启动 VERA20k 观战。',
-                          'Sobald ein Mehrspielermatch mit Zuschauerfunktion auf VERA 20 000 Online läuft, erscheint es hier zum direkten Zuschauen.'
+                          'Sobald ein Mehrspielermatch mit Zuschauerfunktion auf VERA 20000 Online läuft, erscheint es hier zum direkten Zuschauen.'
                         ,
                           'เมื่อมีแมตช์ออนไลน์ที่เปิดให้เข้าชมกำลังแข่งขัน รายการจะแสดงที่นี่และคลิกเดียวเพื่อเปิดชมผ่าน VERA20k ได้ทันที',
-                          'Khi có trận đấu trực tuyến cho phép khán giả đang diễn ra trên VERA 20 000 Online, trận sẽ hiện tại đây để vào xem chỉ với một cú nhấp.'
+                          'Khi có trận đấu trực tuyến cho phép khán giả đang diễn ra trên VERA 20000 Online, trận sẽ hiện tại đây để vào xem chỉ với một cú nhấp.'
                         )
                   )}
                 </p>
@@ -13983,30 +13985,38 @@ function renderProfile(stage: HTMLElement): void {
             )}</button>
           </div>
 
-          <div class="space-y-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="inline-flex items-center gap-2 font-semibold text-[#cbe6ff]">
-                  <span class="w-5 h-5 inline-flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5">${alliedStyle.crestSvg}</span>
-                  <span>${esc(L('Allied', '盟军战役', 'Alliierte', 'สัมพันธมิตร', 'Đồng Minh'))}</span>
-                </span>
-                <span class="font-mono text-[11px] text-[#7cc2ff]">${profileAchSummary.alliedCampaignClears} / ${ALLIED_RETAIL_SCENARIOS.length}</span>
-              </div>
-              <div class="grid grid-cols-7 gap-1.5">
-                ${renderCampaignMissionPips(ALLIED_RETAIL_SCENARIOS, 'allied')}
+          <div class="space-y-2.5">
+            <div class="relative overflow-hidden rounded-[3px] border p-2.5 space-y-2" style="border-color:${alliedStyle.borderRgba};">
+              <img src="${esc(alliedStyle.bannerArt)}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none select-none" />
+              <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(96deg, rgba(5,14,32,0.92) 0%, rgba(7,22,48,0.72) 55%, rgba(10,32,68,0.52) 100%);"></div>
+              <div class="relative space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="inline-flex items-center gap-2 font-semibold text-[#cbe6ff]">
+                    <span class="w-5 h-5 inline-flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5">${alliedStyle.crestSvg}</span>
+                    <span>${esc(L('Allied', '盟军战役', 'Alliierte', 'สัมพันธมิตร', 'Đồng Minh'))}</span>
+                  </span>
+                  <span class="font-mono text-[11px] text-[#7cc2ff]">${profileAchSummary.alliedCampaignClears} / ${ALLIED_RETAIL_SCENARIOS.length}</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1.5">
+                  ${renderCampaignMissionPips(ALLIED_RETAIL_SCENARIOS, 'allied')}
+                </div>
               </div>
             </div>
 
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="inline-flex items-center gap-2 font-semibold text-[#fecaca]">
-                  <span class="w-5 h-5 inline-flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5">${sovietStyle.crestSvg}</span>
-                  <span>${esc(L('Soviet', '苏军战役', 'Sowjets', 'โซเวียต', 'Xô Viết'))}</span>
-                </span>
-                <span class="font-mono text-[11px] text-[#fca5a5]">${profileAchSummary.sovietCampaignClears} / ${SOVIET_RETAIL_SCENARIOS.length}</span>
-              </div>
-              <div class="grid grid-cols-7 gap-1.5">
-                ${renderCampaignMissionPips(SOVIET_RETAIL_SCENARIOS, 'soviet')}
+            <div class="relative overflow-hidden rounded-[3px] border p-2.5 space-y-2" style="border-color:${sovietStyle.borderRgba};">
+              <img src="${esc(sovietStyle.bannerArt)}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-50 pointer-events-none select-none" />
+              <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(96deg, rgba(24,7,12,0.92) 0%, rgba(44,11,18,0.72) 55%, rgba(68,16,22,0.52) 100%);"></div>
+              <div class="relative space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="inline-flex items-center gap-2 font-semibold text-[#fecaca]">
+                    <span class="w-5 h-5 inline-flex items-center justify-center [&>svg]:w-5 [&>svg]:h-5">${sovietStyle.crestSvg}</span>
+                    <span>${esc(L('Soviet', '苏军战役', 'Sowjets', 'โซเวียต', 'Xô Viết'))}</span>
+                  </span>
+                  <span class="font-mono text-[11px] text-[#fca5a5]">${profileAchSummary.sovietCampaignClears} / ${SOVIET_RETAIL_SCENARIOS.length}</span>
+                </div>
+                <div class="grid grid-cols-7 gap-1.5">
+                  ${renderCampaignMissionPips(SOVIET_RETAIL_SCENARIOS, 'soviet')}
+                </div>
               </div>
             </div>
           </div>
@@ -14042,7 +14052,7 @@ function renderProfile(stage: HTMLElement): void {
 
           ${
             state.online.myProfileLoading
-              ? `<div class="py-3 text-xs font-mono text-[#84b0dc]">${esc(L('Loading profile from VERA 20 000 Online…', '正在从 VERA 20 000 Online 加载档案…', 'Lade Profil von VERA 20 000 Online…', 'กำลังโหลดโปรไฟล์จาก VERA 20 000 Online…', 'Đang tải hồ sơ từ VERA 20 000 Online…'))}</div>`
+              ? `<div class="py-3 text-xs font-mono text-[#84b0dc]">${esc(L('Loading profile from VERA 20000 Online…', '正在从 VERA 20000 Online 加载档案…', 'Lade Profil von VERA 20000 Online…', 'กำลังโหลดโปรไฟล์จาก VERA 20000 Online…', 'Đang tải hồ sơ từ VERA 20000 Online…'))}</div>`
               : recentGames.length > 0
                 ? `<div class="space-y-1.5">
                     ${recentGames
@@ -14081,7 +14091,7 @@ function renderProfile(stage: HTMLElement): void {
                     ? `<div class="py-2 text-xs text-[#8cb4de] leading-relaxed">${esc(
                         L(
                           'Sign in to sync online matches, or win Skirmish games to track your favorite maps here.',
-                          '登录 VERA 20 000 Online 同步近期线上对局，或游玩单机遭遇战记录你的精通地图。',
+                          '登录 VERA 20000 Online 同步近期线上对局，或游玩单机遭遇战记录你的精通地图。',
                           'Melde dich an, um Online-Partien zu synchronisieren, oder gewinne Gefechte, um deine Lieblingskarten hier zu verfolgen.',
                           'เข้าสู่ระบบเพื่อซิงก์ประวัติแมตช์ออนไลน์ หรือชนะศึกประลองเพื่อบันทึกแผนที่โปรดที่นี่',
                           'Đăng nhập để đồng bộ trận trực tuyến, hoặc thắng Giao tranh để lưu bản đồ yêu thích tại đây.'
@@ -15462,11 +15472,11 @@ function renderBadgesCollection(stage: HTMLElement): void {
         )}</h1>
         <p class="text-xs text-[#9ec4ea] mt-1">${esc(
           L(
-            'Earn tactical medallions across Skirmish, Campaign, Maps, and VERA 20 000 Online — pin up to 3 to your Profile',
-            '在遭遇战、战役、地图精通与 VERA 20 000 Online 中解锁战术勋章，可置顶最多 3 枚至指挥官档案',
-            'Verdiene taktische Medaillen in Gefecht, Kampagne, Karten & VERA 20 000 Online — pinne bis zu 3 ans Profil',
-            'สะสมเหรียญตราจากศึกประลอง แคมเปญ แผนที่ และ VERA 20 000 Online — ปักหมุดได้สูงสุด 3 เหรียญบนโปรไฟล์',
-            'Nhận huy hiệu chiến thuật qua Giao tranh, Chiến dịch, Bản đồ & VERA 20 000 Online — ghim tối đa 3 huy hiệu lên Hồ sơ'
+            'Earn tactical medallions across Skirmish, Campaign, Maps, and VERA 20000 Online — pin up to 3 to your Profile',
+            '在遭遇战、战役、地图精通与 VERA 20000 Online 中解锁战术勋章，可置顶最多 3 枚至指挥官档案',
+            'Verdiene taktische Medaillen in Gefecht, Kampagne, Karten & VERA 20000 Online — pinne bis zu 3 ans Profil',
+            'สะสมเหรียญตราจากศึกประลอง แคมเปญ แผนที่ และ VERA 20000 Online — ปักหมุดได้สูงสุด 3 เหรียญบนโปรไฟล์',
+            'Nhận huy hiệu chiến thuật qua Giao tranh, Chiến dịch, Bản đồ & VERA 20000 Online — ghim tối đa 3 huy hiệu lên Hồ sơ'
           )
         )}</p>
       </div>
@@ -16471,6 +16481,26 @@ function renderCampaignPreview(stage: HTMLElement): void {
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 lg:max-h-[860px]">
       <div class="lg:col-span-5 floating-glass rounded-[4px] flex flex-col min-h-[260px] lg:min-h-0 lg:h-full overflow-hidden">
+        <!-- Campaign Faction Banner -->
+        <div data-campaign-faction-banner="${esc(faction)}" class="relative shrink-0 h-28 sm:h-32 overflow-hidden border-b" style="border-color:${fStyle.borderRgba};">
+          <img src="${esc(fStyle.bannerArt)}" alt="" class="w-full h-full object-cover object-[50%_38%] opacity-95 scale-[1.01]" />
+          <div class="absolute inset-0" style="background:${fStyle.gradientCss};"></div>
+          <div class="absolute inset-0 px-4 py-3 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-2 px-2 py-0.5 rounded-[3px] bg-[#040c1a]/70 backdrop-blur-sm border" style="border-color:${fStyle.borderRgba};">
+                ${fStyle.crestSvg}
+                <span class="text-[11px] font-bold uppercase tracking-widest" style="color:${fStyle.accentHex};">${esc(L(fStyle.badgeEn, fStyle.badgeZh, fStyle.badgeDe, fStyle.badgeTh, fStyle.badgeVi))}</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-[#040c1a]/75 border border-white/15 text-[#dceeff]">${clearedCount} / ${missions.length}</span>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-sm font-bold text-white title-glow truncate">${esc(activeGroup?.label || L(fStyle.badgeEn, fStyle.badgeZh, fStyle.badgeDe, fStyle.badgeTh, fStyle.badgeVi))}</div>
+              <div class="h-1 w-full rounded-full bg-[#040c1a]/75 overflow-hidden border border-white/10">
+                <div class="h-full rounded-full transition-all" style="width:${missions.length > 0 ? Math.round((clearedCount / missions.length) * 100) : 0}%; background:${fStyle.accentHex}; box-shadow:0 0 8px ${fStyle.glowRgba};"></div>
+              </div>
+            </div>
+          </div>
+        </div>
         ${
           showSearch
             ? `<div class="shrink-0 p-2.5 border-b border-[#52a0f2]/25 bg-[#050d1c]/55 flex items-center gap-2">
@@ -16525,13 +16555,13 @@ function renderCampaignPreview(stage: HTMLElement): void {
 
       <div class="lg:col-span-7 floating-glass rounded-[4px] overflow-hidden flex flex-col justify-between min-h-[300px] lg:min-h-0 lg:h-full">
         <div class="flex-1 min-h-0 overflow-y-auto">
-          <!-- Faction Hero Banner -->
-          <div class="relative h-40 sm:h-44 overflow-hidden border-b" style="border-color:${fStyle.borderRgba};">
-            <img src="${esc(activeFlavor.art)}" alt="" class="w-full h-full object-cover opacity-55 scale-[1.02]" />
-            <div class="absolute inset-0" style="background:${fStyle.gradientCss};"></div>
+          <!-- Theater & Mission Hero Backdrop -->
+          <div data-campaign-theater-hero="${esc(activeFlavor.theater || faction)}" class="relative h-48 sm:h-56 overflow-hidden border-b" style="border-color:${fStyle.borderRgba};">
+            <img src="${esc(activeFlavor.art)}" alt="" class="w-full h-full object-cover object-[50%_28%] opacity-95 scale-[1.01]" />
+            <div class="absolute inset-0" style="background:${activeFlavor.theater ? CAMPAIGN_THEATER_SCRIM_CSS : fStyle.gradientCss};"></div>
             <div class="absolute inset-0 p-5 flex flex-col justify-between">
               <div class="flex items-center justify-between gap-2">
-                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-[3px] bg-[#040c1a]/70 backdrop-blur-sm border" style="border-color:${fStyle.borderRgba};">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-[3px] bg-[#040c1a]/75 backdrop-blur-sm border" style="border-color:${fStyle.borderRgba};">
                   ${fStyle.crestSvg}
                   <span class="text-[11px] font-bold uppercase tracking-widest" style="color:${fStyle.accentHex};">${esc(L(fStyle.badgeEn, fStyle.badgeZh, fStyle.badgeDe, fStyle.badgeTh, fStyle.badgeVi))}</span>
                 </div>
@@ -16539,16 +16569,16 @@ function renderCampaignPreview(stage: HTMLElement): void {
                   ${renderCampaignMedalBadgeHtml(activeMedal, state.lang)}
                   ${
                     activeFlavor.theater
-                      ? `<span class="px-2 py-0.5 rounded-[2px] text-[11px] font-mono bg-[#040c1a]/75 border border-[#52a0f2]/35 text-[#cce6ff]">${esc(
+                      ? `<span class="px-2 py-0.5 rounded-[2px] text-[11px] font-mono bg-[#040c1a]/80 backdrop-blur-sm border border-[#52a0f2]/40 text-[#d8edff]">${esc(
                           tr().theaters[activeFlavor.theater] || activeFlavor.theater
                         )}</span>`
                       : ''
                   }
                 </div>
               </div>
-              <div>
-                ${heroEyebrow ? `<div class="text-xs font-mono uppercase tracking-wider text-[#b6d8f8]">${esc(heroEyebrow)}</div>` : ''}
-                <h2 class="text-xl sm:text-2xl font-bold text-white title-glow mt-0.5 leading-tight">${esc(activeMissionTitle)}</h2>
+              <div class="max-w-[85%]">
+                ${heroEyebrow ? `<div class="text-xs font-mono uppercase tracking-wider text-[#cfe7ff] drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">${esc(heroEyebrow)}</div>` : ''}
+                <h2 class="text-xl sm:text-2xl font-bold text-white title-glow mt-0.5 leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]">${esc(activeMissionTitle)}</h2>
               </div>
             </div>
           </div>
@@ -20870,7 +20900,7 @@ function openAccountModal(initialTab: SettingsTab = 'install'): void {
 function openCommandPalette(): void {
   const cmds: { label: string; hint: string; fn: () => void; silentClick?: boolean }[] = [
     {
-      label: L('Sign In / VERA 20 000 Online Account', '登录 / 管理 VERA 20 000 Online 账号', 'Anmelden / Konto für VERA 20 000 Online', 'เข้าสู่ระบบ / บัญชี VERA 20 000 Online', 'Đăng nhập / Tài khoản VERA 20 000 Online'),
+      label: L('Sign In / VERA 20000 Online Account', '登录 / 管理 VERA 20000 Online 账号', 'Anmelden / Konto für VERA 20000 Online', 'เข้าสู่ระบบ / บัญชี VERA 20000 Online', 'Đăng nhập / Tài khoản VERA 20000 Online'),
       hint: L('Cloudflare', '在线', 'Online', 'ออนไลน์', 'Trực tuyến'),
       fn: () => { closeModal(); openOnlineAuthModal(); },
     },
@@ -21772,7 +21802,108 @@ function stopTelemetryPoll(): void {
   }
 }
 
+// Startup reveal. index.html starts as <html class="app-booting">, which covers the page
+// (styles.css), and the window starts hidden (tauri.conf.json). Boot shows both at once when the
+// first full frame is ready: the saved settings applied and rendered, the pictures in view decoded
+// and the globe drawn. Every wait is capped, so nothing slow holds the launcher back for long.
+const APP_REVEAL_MEDIA_WAIT_MS = 1500;
+/** Some engines decode pictures only for a page on screen; those then appear with the fade. */
+const APP_REVEAL_PICTURE_WAIT_MS = 400;
+/** A saved, valid game folder is confirmed in milliseconds; a first-run search can take long. */
+const APP_REVEAL_INSTALL_WAIT_MS = 800;
+const APP_REVEAL_WINDOW_WAIT_MS = 500;
+const APP_REVEAL_FAILSAFE_MS = 10_000;
+const APP_REVEAL_FADE_MS = 220;
+let appRevealState: 'booting' | 'revealing' | 'revealed' = 'booting';
+
+function waitMs(ms: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+/** Resolves after the page has drawn `count` frames, or after `maxMs` if it is not drawing. */
+function afterFrames(count: number, maxMs: number): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    window.setTimeout(finish, maxMs);
+    const step = (left: number) => {
+      if (left <= 0) finish();
+      else requestAnimationFrame(() => step(left - 1));
+    };
+    step(count);
+  });
+}
+
+/** Decodes the pictures in view, so they appear with the page instead of a moment after it. */
+function decodeVisibleImages(): Promise<void> {
+  const viewW = window.innerWidth;
+  const viewH = window.innerHeight;
+  const pending: Promise<void>[] = [];
+  for (const img of Array.from(document.querySelectorAll('img'))) {
+    if (!img.getAttribute('src') || typeof img.decode !== 'function') continue;
+    const r = img.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.right <= 0 || r.top >= viewH || r.left >= viewW) {
+      continue;
+    }
+    pending.push(img.decode().catch(() => undefined));
+  }
+  return Promise.all(pending).then(() => undefined);
+}
+
+/** Shows the window and fades the page in. Only the first call does anything. */
+async function revealApp(): Promise<void> {
+  if (appRevealState !== 'booting') return;
+  appRevealState = 'revealing';
+  performance.mark?.('vera:reveal');
+  // The page reveal goes ahead even if the window call fails or never answers; the app then shows
+  // the window by itself.
+  await Promise.race([revealMainWindow().catch(() => undefined), waitMs(APP_REVEAL_WINDOW_WAIT_MS)]);
+  // Let the shown window draw the still covered page once, so the fade starts from a finished frame.
+  await afterFrames(2, 150);
+  const root = document.documentElement;
+  root.classList.add('app-revealing');
+  root.classList.remove('app-booting');
+  menuMusicController.setPaused('booting', false);
+  window.setTimeout(() => {
+    root.classList.remove('app-revealing');
+    appRevealState = 'revealed';
+  }, APP_REVEAL_FADE_MS + 80);
+}
+
+/** Reveals the launcher once the rendered page's pictures and globe are ready, or after a cap. */
+async function revealWhenReady(): Promise<void> {
+  if (appRevealState !== 'booting') return;
+  performance.mark?.('vera:ui-ready');
+  try {
+    const media = Promise.all([
+      document.fonts?.ready,
+      earthCtrl?.whenFirstFrame(),
+      Promise.race([decodeVisibleImages(), waitMs(APP_REVEAL_PICTURE_WAIT_MS)]),
+    ]);
+    await Promise.race([media.catch(() => undefined), waitMs(APP_REVEAL_MEDIA_WAIT_MS)]);
+  } catch {
+    // Showing the launcher matters more than waiting for its pictures.
+  }
+  await revealApp();
+}
+
+/** Boots the launcher; if boot stalls or fails before its reveal, shows what there is instead. */
+function startLauncher(): void {
+  window.setTimeout(() => void revealApp(), APP_REVEAL_FAILSAFE_MS);
+  boot().catch((err: unknown) => {
+    console.error('[boot]', err);
+    void revealApp();
+  });
+}
+
 async function boot(): Promise<void> {
+  performance.mark?.('vera:boot');
+  // The menu music starts with the page instead of under the startup cover.
+  if (appRevealState === 'booting') menuMusicController.setPaused('booting', true);
   launcherWindowFocused = readDocumentFocused();
   // Optional ?lang=de|zh-CN|en and ?view=skirmish|campaign|mods|replays|maps URL params for preview testing
   const params = new URLSearchParams(window.location.search);
@@ -21825,6 +21956,7 @@ async function boot(): Promise<void> {
     if (urlView === 'credits') {
       openCreditsRoll();
     }
+    void revealWhenReady();
     return;
   }
 
@@ -21984,7 +22116,18 @@ async function boot(): Promise<void> {
     creditsRollController.syncMusicDisplay();
   }
 
-  const det = await detectInstall(state.engine.veraBin, state.engine.ra2Dir).catch(() => null);
+  const detecting = detectInstall(state.engine.veraBin, state.engine.ra2Dir).catch(() => null);
+  // Without a valid saved game folder, detection searches the disk (on macOS it may also wait for
+  // a folder-access prompt). The launcher then shows itself with the saved settings meanwhile, and
+  // fills the install in when the search ends.
+  let installKnown = false;
+  window.setTimeout(() => {
+    if (installKnown) return;
+    renderAll();
+    void revealWhenReady();
+  }, APP_REVEAL_INSTALL_WAIT_MS);
+  const det = await detecting;
+  installKnown = true;
   if (det) {
     if (!state.engine.veraBin && det.veraBin) state.engine.veraBin = det.veraBin;
     if (!state.engine.ra2Dir && det.ra2Dir) state.engine.ra2Dir = det.ra2Dir;
@@ -21995,6 +22138,8 @@ async function boot(): Promise<void> {
   }
   syncAchievementsNow({ notify: false });
   renderAll();
+  // The first render with the saved language, scale, name and install; what follows loads data.
+  void revealWhenReady();
 
   if (isLiveOnline()) {
     const existingLobbyStatus = await fetchLobbyStatus(state.online.lobbyUrl).catch(() => null);
@@ -22052,6 +22197,13 @@ async function boot(): Promise<void> {
 export const __test = {
   state,
   boot,
+  startLauncher,
+  revealApp,
+  revealWhenReady,
+  appRevealState: () => appRevealState,
+  setAppRevealState: (next: typeof appRevealState) => {
+    appRevealState = next;
+  },
   stopTelemetryPoll,
   renderAll,
   setTopSection,
@@ -22136,5 +22288,5 @@ if (
   typeof window !== 'undefined' &&
   !(window as unknown as { __VERA_DISABLE_AUTOBOOT__?: boolean }).__VERA_DISABLE_AUTOBOOT__
 ) {
-  void boot();
+  startLauncher();
 }

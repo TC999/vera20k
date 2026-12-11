@@ -266,7 +266,7 @@ impl App {
                 });
         }
         let outcome_banner_art = state.process_assets.manager().and_then(|assets| {
-            crate::app::presentation::outcome_banner::OutcomeBannerArt::build(
+            crate::app::outcome_banner_art::OutcomeBannerArt::build(
                 &gpu,
                 &parts.batch_renderer,
                 assets,
@@ -357,10 +357,7 @@ impl App {
         presentation.beacon_art = None;
         presentation.shroud_buffer = None;
         presentation.sw_sidebar_art = None;
-        #[cfg(feature = "phobos")]
-        {
-            presentation.placement_preview_art.borrow_mut().reset();
-        }
+        presentation.placement_preview_art.borrow_mut().reset();
         if let Some(modules) = state.match_state.ui_modules.as_mut() {
             modules.forget_art();
         }
@@ -418,7 +415,7 @@ impl App {
                     &state.frontend.screen,
                 ),
                 &state.shell_rules,
-                &state.match_state.sim_runtime,
+                state.match_state.sim_runtime.rules(),
             ),
             &state.process_assets,
         );
